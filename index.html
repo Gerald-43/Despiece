@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Despieces - Muebles en Madera</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .cut-list {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .cut-item {
+            background: #f7f7f7;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .calendar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-day {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            min-height: 150px;
+        }
+
+        .calendar-day-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .order-item {
+            background: #f0f0f0;
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .order-item:hover {
+            background: #e0e0e0;
+        }
+
+        .success {
+            background: #48bb78;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Sistema de Despieces para Muebles en Madera</h1>
+            <p>Gestión de cortes, distribución de láminas y planificación de producción</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('despiece')">📐 Nuevo Despiece</button>
+            <button class="tab" onclick="switchTab('calendario')">📅 Calendario</button>
+            <button class="tab" onclick="switchTab('historial')">📋 Historial</button>
+        </div>
+
+        <div id="despiece" class="tab-content active">
+            <div class="form-section">
+                <h2>Información del Cliente</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <input type="text" id="nombreCliente" placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Apellido</label>
+                        <input type="text" id="apellidoCliente" placeholder="Apellido">
+                    </div>
+                    <div class="form-group">
+                        <label>Celular</label>
+                        <input type="tel" id="celularCliente" placeholder="Número de celular">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Entrega</label>
+                        <input type="date" id="fechaEntrega">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Características de la Madera</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo de Madera</label>
+                        <select id="tipoMadera">
+                            <option value="estandar">Estándar</option>
+                            <option value="rh">RH (Resistente a Humedad)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input type="text" id="color" placeholder="Color de la madera">
+                    </div>
+                    <div class="form-group">
+                        <label>Sentido de la Beta</label>
+                        <select id="sentidoBeta">
+                            <option value="horizontal">Horizontal</option>
+                            <option value="vertical">Vertical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Espesor de Lámina (mm)</label>
+                        <input type="number" id="espesor" placeholder="Ej: 18" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Lámina Completa - Ancho (mm)</label>
+                        <input type="number" id="laminaAncho" placeholder="Ancho de la lámina">
+                    </div>
+                    <div class="form-group">
+                        <label>Lámina Completa - Alto (mm)</label>
+                        <input type="number" id="laminaAlto" placeholder="Alto de la lámina">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Piezas a Cortar</h2>
+                <div id="piezasContainer">
+                    <div class="pieza-item" style="margin-bottom: 15px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label>Ancho (mm)</label>
+                                <input type="number" class="pieza-ancho" placeholder="Ancho">
+                            </div>
+                            <div class="form-group">
+                                <label>Alto (mm)</label>
+                                <input type="number" class="pieza-alto" placeholder="Alto">
+                            </div>
+                            <div class="form-group">
+                                <label>Cantidad</label>
+                                <input type="number" class="pieza-cantidad" placeholder="Cantidad" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Lado que lleva Canto</label>
+                                <select class="pieza-canto">
+                                    <option value="ninguno">Ninguno</option>
+                                    <option value="superior">Superior</option>
+                                    <option value="inferior">Inferior</option>
+                                    <option value="izquierdo">Izquierdo</option>
+                                    <option value="derecho">Derecho</option>
+                                    <option value="todos">Todos los lados</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tipo de Canto</label>
+                                <select class="pieza-tipoCanto">
+                                    <option value="PVC">PVC</option>
+                                    <option value="melamina">Melamina</option>
+                                    <option value="ABS">ABS</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="agregarPieza()">+ Agregar Pieza</button>
+            </div>
+
+            <div class="form-section">
+                <button onclick="calcularDespiece()" style="width: 100%;">🔨 Calcular Despiece</button>
+            </div>
+
+            <div id="resultados" class="cut-list" style="display: none;">
+                <h2>📊 Resultados del Despiece</h2>
+                <div id="cortesGenerados"></div>
+            </div>
+        </div>
+
+        <div id="calendario" class="tab-content">
+            <div class="calendar">
+                <div class="calendar-header">
+                    <button onclick="cambiarSemana(-1)">← Semana Anterior</button>
+                    <h2 id="semanaActual"></h2>
+                    <button onclick="cambiarSemana(1)">Semana Siguiente →</button>
+                </div>
+                <div id="calendarioGrid" class="calendar-grid"></div>
+            </div>
+        </div>
+
+        <div id="historial" class="tab-content">
+            <div class="form-section">
+                <h2>Historial de Despieces</h2>
+                <div id="historialLista"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Almacenamiento de datos
+        let despieces = JSON.parse(localStorage.getItem('despieces') || '[]');
+        let piezasTemporales = [{}];
+        let semanaOffset = 0;
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'calendario') {
+                mostrarCalendario();
+            } else if (tabName === 'historial') {
+                mostrarHistorial();
+            }
+        }
+
+        function agregarPieza() {
+            const container = document.getElementById('piezasContainer');
+            const nuevaPieza = document.createElement('div');
+            nuevaPieza.className = 'pieza-item';
+            nuevaPieza.style.marginBottom = '15px';
+            nuevaPieza.style.padding = '15px';
+            nuevaPieza.style.background = '#f9f9f9';
+            nuevaPieza.style.borderRadius = '5px';
+            nuevaPieza.innerHTML = `
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Ancho (mm)</label>
+                        <input type="number" class="pieza-ancho" placeholder="Ancho">
+                    </div>
+                    <div class="form-group">
+                        <label>Alto (mm)</label>
+                        <input type="number" class="pieza-alto" placeholder="Alto">
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad</label>
+                        <input type="number" class="pieza-cantidad" placeholder="Cantidad" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Lado que lleva Canto</label>
+                        <select class="pieza-canto">
+                            <option value="ninguno">Ninguno</option>
+                            <option value="superior">Superior</option>
+                            <option value="inferior">Inferior</option>
+                            <option value="izquierdo">Izquierdo</option>
+                            <option value="derecho">Derecho</option>
+                            <option value="todos">Todos los lados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Canto</label>
+                        <select class="pieza-tipoCanto">
+                            <option value="PVC">PVC</option>
+                            <option value="melamina">Melamina</option>
+                            <option value="ABS">ABS</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="this.parentElement.remove()" style="margin-top: 10px; background: #dc3545;">Eliminar Pieza</button>
+            `;
+            container.appendChild(nuevaPieza);
+        }
+
+        function calcularDespiece() {
+            // Obtener datos del cliente
+            const cliente = {
+                nombre: document.getElementById('nombreCliente').value,
+                apellido: document.getElementById('apellidoCliente').value,
+                celular: document.getElementById('celularCliente').value,
+                fechaEntrega: document.getElementById('fechaEntrega').value
+            };
+
+            // Obtener características de la madera
+            const madera = {
+                tipo: document.getElementById('tipoMadera').value,
+                color: document.getElementById('color').value,
+                sentidoBeta: document.getElementById('sentidoBeta').value,
+                espesor: parseInt(document.getElementById('espesor').value),
+                laminaAncho: parseInt(document.getElementById('laminaAncho').value),
+                laminaAlto: parseInt(document.getElementById('laminaAlto').value)
+            };
+
+            // Obtener piezas
+            const piezas = [];
+            document.querySelectorAll('.pieza-item').forEach(item => {
+                const ancho = parseInt(item.querySelector('.pieza-ancho').value);
+                const alto = parseInt(item.querySelector('.pieza-alto').value);
+                const cantidad = parseInt(item.querySelector('.pieza-cantidad').value);
+                const canto = item.querySelector('.pieza-canto').value;
+                const tipoCanto = item.querySelector('.pieza-tipoCanto').value;
+                
+                if (ancho && alto && cantidad) {
+                    for (let i = 0; i < cantidad; i++) {
+                        piezas.push({ ancho, alto, canto, tipoCanto });
+                    }
+                }
+            });
+
+            // Calcular distribución óptima (algoritmo simple de empaquetado)
+            const cortes = distribuirPiezas(piezas, madera.laminaAncho, madera.laminaAlto);
+            
+            // Guardar despiece
+            const despiece = {
+                id: Date.now(),
+                cliente,
+                madera,
+                piezas,
+                cortes,
+                fechaCreacion: new Date().toISOString()
+            };
+            
+            despieces.push(despiece);
+            localStorage.setItem('despieces', JSON.stringify(despieces));
+            
+            // Mostrar resultados
+            mostrarResultados(despiece);
+        }
+
+        function distribuirPiezas(piezas, laminaAncho, laminaAlto) {
+            const cortes = [];
+            let laminaActual = { x: 0, y: 0, piezas: [], anchoRestante: laminaAncho, altoRestante: laminaAlto };
+            
+            // Ordenar piezas por tamaño (mayor a menor)
+            const piezasOrdenadas = [...piezas].sort((a, b) => (b.ancho * b.alto) - (a.ancho * a.alto));
+            
+            let laminaIndex = 1;
+            
+            for (const pieza of piezasOrdenadas) {
+                // Verificar si cabe en la lámina actual
+                if (laminaActual.x + pieza.ancho <= laminaAncho && laminaActual.y + pieza.alto <= laminaAlto) {
+                    laminaActual.piezas.push({
+                        ...pieza,
+                        x: laminaActual.x,
+                        y: laminaActual.y,
+                        lamina: laminaIndex
+                    });
+                    laminaActual.x += pieza.ancho;
+                    laminaActual.anchoRestante = laminaAncho - laminaActual.x;
+                } else {
+                    // Nueva lámina
+                    if (laminaActual.piezas.length > 0) {
+                        cortes.push(laminaActual);
+                        laminaIndex++;
+                    }
+                    laminaActual = {
+                        x: pieza.ancho,
+                        y: 0,
+                        piezas: [{
+                            ...pieza,
+                            x: 0,
+                            y: 0,
+                            lamina: laminaIndex
+                        }],
+                        anchoRestante: laminaAncho - pieza.ancho,
+                        altoRestante: laminaAlto - pieza.alto
+                    };
+                }
+            }
+            
+            if (laminaActual.piezas.length > 0) {
+                cortes.push(laminaActual);
+            }
+            
+            return cortes;
+        }
+
+        function mostrarResultados(despiece) {
+            const resultadosDiv = document.getElementById('resultados');
+            const cortesGenerados = document.getElementById('cortesGenerados');
+            
+            let html = `<h3>Despiece para ${despiece.cliente.nombre} ${despiece.cliente.apellido}</h3>`;
+            html += `<p><strong>Madera:</strong> ${despiece.madera.tipo.toUpperCase()} - ${despiece.madera.color} - ${despiece.madera.espesor}mm</p>`;
+            html += `<p><strong>Lámina completa:</strong> ${despiece.madera.laminaAncho}mm x ${despiece.madera.laminaAlto}mm</p>`;
+            html += `<p><strong>Total de láminas necesarias:</strong> ${despiece.cortes.length}</p>`;
+            html += `<h3>✂️ Cortes Generados:</h3>`;
+            
+            despiece.cortes.forEach((lamina, idx) => {
+                html += `<div class="cut-item">
+                    <h4>Lámina ${idx + 1}</h4>
+                    <p><strong>Medidas:</strong> ${despiece.madera.laminaAncho}mm x ${despiece.madera.laminaAlto}mm</p>
+                    <p><strong>Piezas en esta lámina:</strong></p>
+                    <ul>`;
+                
+                lamina.piezas.forEach(pieza => {
+                    html += `<li>📏 ${pieza.ancho}mm x ${pieza.alto}mm - Posición: (${pieza.x}, ${pieza.y}) 
+                             - Canto: ${pieza.canto} - Tipo: ${pieza.tipoCanto}</li>`;
+                });
+                
+                html += `</ul></div>`;
+            });
+            
+            cortesGenerados.innerHTML = html;
+            resultadosDiv.style.display = 'block';
+            
+            // Scroll a resultados
+            resultadosDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function mostrarCalendario() {
+            const semanaActualDiv = document.getElementById('semanaActual');
+            const calendarioGrid = document.getElementById('calendarioGrid');
+            
+            const hoy = new Date();
+            const fechaActual = new Date(hoy);
+            fechaActual.setDate(hoy.getDate() + (semanaOffset * 7));
+            
+            const inicioSemana = new Date(fechaActual);
+            inicioSemana.setDate(fechaActual.getDate() - fechaActual.getDay());
+            
+            semanaActualDiv.textContent = `Semana del ${inicioSemana.toLocaleDateString()}`;
+            
+            let html = '';
+            const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            
+            for (let i = 0; i < 7; i++) {
+                const fechaDia = new Date(inicioSemana);
+                fechaDia.setDate(inicioSemana.getDate() + i);
+                const fechaStr = fechaDia.toISOString().split('T')[0];
+                
+                const ordenesDelDia = despieces.filter(d => d.cliente.fechaEntrega === fechaStr);
+                
+                html += `<div class="calendar-day">
+                    <div class="calendar-day-header">${dias[i]}<br>${fechaDia.getDate()}/${fechaDia.getMonth() + 1}</div>`;
+                
+                ordenesDelDia.forEach(orden => {
+                    html += `<div class="order-item" onclick="verDetalleOrden(${orden.id})">
+                        <strong>${orden.cliente.nombre} ${orden.cliente.apellido}</strong><br>
+                        ${orden.madera.tipo} - ${orden.cortes.length} láminas
+                    </div>`;
+                });
+                
+                html += `</div>`;
+            }
+            
+            calendarioGrid.innerHTML = html;
+        }
+
+        function mostrarHistorial() {
+            const historialLista = document.getElementById('historialLista');
+            
+            if (despieces.length === 0) {
+                historialLista.innerHTML = '<p>No hay despieces registrados aún.</p>';
+                return;
+            }
+            
+            let html = '<div class="grid-2">';
+            despieces.slice().reverse().forEach(despiece => {
+                html += `<div class="cut-item">
+                    <h3>${despiece.cliente.nombre} ${despiece.cliente.apellido}</h3>
+                    <p><strong>Fecha:</strong> ${new Date(despiece.fechaCreacion).toLocaleDateString()}</p>
+                    <p><strong>Entrega:</strong> ${despiece.cliente.fechaEntrega || 'No especificada'}</p>
+                    <p><strong>Celular:</strong> ${despiece.cliente.celular}</p>
+                    <p><strong>Madera:</strong> ${despiece.madera.tipo} - ${despiece.madera.color}</p>
+                    <p><strong>Piezas:</strong> ${despiece.piezas.length} unidades</p>
+                    <p><strong>Láminas:</strong> ${despiece.cortes.length}</p>
+                    <button onclick="verDetalleOrden(${despiece.id})" style="margin-top: 10px;">Ver Detalle</button>
+                    <button onclick="eliminarDespiece(${despiece.id})" style="margin-top: 10px; margin-left: 10px; background: #dc3545;">Eliminar</button>
+                </div>`;
+            });
+            html += '</div>';
+            historialLista.innerHTML = html;
+        }
+
+        function verDetalleOrden(id) {
+            const despiece = despieces.find(d => d.id === id);
+            if (despiece) {
+                mostrarResultados(despiece);
+                switchTab('despiece');
+            }
+        }
+
+        function eliminarDespiece(id) {
+            if (confirm('¿Estás seguro de eliminar este despiece?')) {
+                despieces = despieces.filter(d => d.id !== id);
+                localStorage.setItem('despieces', JSON.stringify(despieces));
+                mostrarHistorial();
+                mostrarCalendario();
+            }
+        }
+
+        function cambiarSemana(direccion) {
+            semanaOffset += direccion;
+            mostrarCalendario();
+        }
+
+        // Inicializar
+        function init() {
+            mostrarCalendario();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
